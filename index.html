@@ -1,760 +1,370 @@
+```html
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Objectif 50 Pompes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Objectif 50 Pompes — Suivi 5 Semaines</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            slatebg: '#0B1120',
+            cardbg: '#131C31',
+            cardhover: '#1A2642',
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-done: #132a24;
-      --border: #334155;
-      --border-done: #10b981;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --success: #10b981;
-      --danger: #ef4444;
-      --radius: 14px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 16px;
-      padding-bottom: 60px;
-      max-width: 720px;
-      margin: 0 auto;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0B1120;
+      color: #F8FAFC;
+      -webkit-tap-highlight-color: transparent;
     }
-
-    header {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    h1 {
-      font-size: 1.6rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 4px;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    /* Barre de progression */
-    .progress-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .progress-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-
-    .progress-pct {
-      color: var(--accent);
-      font-size: 1.1rem;
-    }
-
-    .progress-bar-bg {
-      height: 10px;
-      background: #0f172a;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--success));
-      transition: width 0.3s ease;
-    }
-
-    /* Bloc Échauffement pliable */
-    .warmup-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      margin-bottom: 16px;
-      overflow: hidden;
-      transition: border-color 0.2s;
-    }
-
-    .warmup-card.all-done {
-      border-color: var(--border-done);
-    }
-
-    .warmup-summary {
-      list-style: none;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 0.96rem;
-      user-select: none;
-    }
-
-    .warmup-summary::-webkit-details-marker {
+    /* Custom scrollbar for week tabs on mobile */
+    .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
-
-    .warmup-badge {
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 2px 10px;
-      border-radius: 999px;
-      background: #0f172a;
-      color: var(--accent);
-      border: 1px solid var(--border);
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
-
-    .warmup-card.all-done .warmup-badge {
-      background: var(--card-done);
-      color: var(--success);
-      border-color: var(--border-done);
+    /* Remove number input arrows */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
-
-    .warmup-body {
-      padding: 0 16px 14px 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    input[type="number"] {
+      -moz-appearance: textfield;
     }
-
-    .warmup-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      cursor: pointer;
-    }
-
-    .warmup-item:last-of-type {
-      border-bottom: none;
-    }
-
-    .warmup-checkbox {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--success);
-      margin-top: 2px;
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-
-    .warmup-text {
-      font-size: 0.88rem;
-      color: var(--text);
-      transition: opacity 0.2s;
-    }
-
-    .warmup-text span {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .warmup-checkbox:checked + .warmup-text {
-      opacity: 0.5;
-      text-decoration: line-through;
-    }
-
-    .warmup-footer {
-      margin-top: 8px;
-      display: flex;
-      justify-content: flex-end;
-    }
-
-    /* Chronomètre de repos */
-    .timer-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      position: sticky;
-      top: 10px;
-      z-index: 10;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-    }
-
-    .timer-display {
-      font-size: 1.5rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: var(--accent);
-      min-width: 72px;
-    }
-
-    .timer-display.done {
-      color: var(--success);
-    }
-
-    .timer-btns {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    button {
-      background: #334155;
-      color: var(--text);
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.15s, background 0.15s;
-    }
-
-    button:active { opacity: 0.8; }
-    button.primary { background: var(--accent); color: #0f172a; }
-    button.danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
-    button.small { padding: 5px 10px; font-size: 0.78rem; }
-
-    /* Semaines & Séances */
-    .week-section {
-      margin-bottom: 24px;
-    }
-
-    .week-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 10px;
-      padding-left: 4px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .week-rest {
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--muted);
-    }
-
-    .session-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 10px;
-      transition: background 0.2s, border-color 0.2s;
-    }
-
-    .session-card.done {
-      background: var(--card-done);
-      border-color: var(--border-done);
-    }
-
-    .session-top {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .session-checkbox {
-      width: 24px;
-      height: 24px;
-      accent-color: var(--success);
-      cursor: pointer;
-      margin-top: 2px;
-      flex-shrink: 0;
-    }
-
-    .session-info {
-      flex: 1;
-    }
-
-    .session-name {
-      font-weight: 700;
-      font-size: 0.98rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .session-date {
-      font-size: 0.75rem;
-      color: var(--success);
-      font-weight: 500;
-    }
-
-    .sets {
-      margin-top: 6px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .set-pill {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-
-    .set-pill.max-set {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .session-footer {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .session-footer label {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .max-input {
-      width: 70px;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--text);
-      padding: 4px 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    /* Zone Sauvegarde / Export */
-    .actions-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-top: 28px;
-    }
-
-    .actions-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    .actions-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .status-msg {
-      margin-top: 10px;
-      font-size: 0.82rem;
-      color: var(--success);
-      min-height: 18px;
-    }
-
-    #importFile { display: none; }
   </style>
 </head>
-<body>
+<body class="min-h-screen bg-[#0B1120] text-slate-100 pb-44 selection:bg-emerald-500/30 selection:text-emerald-200">
 
-  <header>
-    <h1>Objectif 50 Pompes</h1>
-    <p class="subtitle">Programme progressif sur 5 semaines (3 séances / semaine)</p>
-  </header>
+  <!-- Toast notification container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
 
-  <section class="progress-card">
-    <div class="progress-header">
-      <span id="progressText">0 / 15 séances complétées</span>
-      <span id="progressPct" class="progress-pct">0 %</span>
+  <!-- Main App Wrapper -->
+  <div class="max-w-2xl mx-auto px-4 pt-5 sm:pt-8">
+
+    <!-- HEADER & GLOBAL STATS -->
+    <header class="bg-gradient-to-br from-[#131C31] to-[#0F172A] border border-slate-800/80 rounded-3xl p-5 sm:p-6 shadow-xl shadow-black/30 mb-6">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold mb-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Programme 5 semaines
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Objectif <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-orange-400">50 Pompes</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Départ : <strong class="text-slate-200">23 max</strong> &bull; 3 séances / semaine (Lun, Mer, Ven)
+          </p>
+        </div>
+        <!-- Reset button -->
+        <button
+          id="btn-open-reset"
+          type="button"
+          title="Réinitialiser le programme"
+          class="p-2.5 rounded-2xl bg-slate-800/70 hover:bg-rose-500/15 text-slate-400 hover:text-rose-400 border border-slate-700/60 hover:border-rose-500/30 transition-colors shrink-0"
+          aria-label="Réinitialiser le programme"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mb-4">
+        <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
+          <span class="text-slate-300 font-medium">
+            Progression globale : <strong id="global-sessions-count" class="text-white">0 / 15</strong> séances
+          </span>
+          <span id="global-progress-percent" class="font-bold text-emerald-400">0%</span>
+        </div>
+        <div class="w-full h-3 bg-slate-800/90 rounded-full overflow-hidden border border-slate-700/50">
+          <div
+            id="global-progress-bar"
+            class="h-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-orange-400 rounded-full transition-all duration-500 ease-out"
+            style="width: 0%;"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Quick KPI Pills -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-orange-500/15 border border-orange-500/25 flex items-center justify-center text-orange-400 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Total cumulé</div>
+            <div class="text-lg sm:text-xl font-extrabold text-white leading-tight">
+              <span id="total-pushups">0</span> <span class="text-xs font-medium text-slate-400">pompes</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Record actuel</div>
+            <div class="text-lg sm:text-xl font-extrabold text-white leading-tight">
+              <span id="current-best-record">23</span> <span class="text-xs font-medium text-slate-400">d'affilée</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- WEEK NAVIGATION TABS -->
+    <nav aria-label="Navigation par semaine" class="mb-5">
+      <div id="week-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Rendered dynamically via JS -->
+      </div>
+    </nav>
+
+    <!-- ACTIVE WEEK INFO BANNER -->
+    <div id="week-banner" class="flex flex-wrap items-center justify-between gap-2 bg-[#131C31]/80 border border-slate-800 rounded-2xl px-4 py-3 mb-4">
+      <!-- Rendered dynamically via JS -->
     </div>
-    <div class="progress-bar-bg">
-      <div id="progressFill" class="progress-bar-fill"></div>
-    </div>
-  </section>
 
-  <!-- Échauffement pliable -->
-  <details class="warmup-card" id="warmupCard">
-    <summary class="warmup-summary">
-      <span>Échauffement rapide (4-5 min)</span>
-      <span class="warmup-badge" id="warmupBadge">0 / 6</span>
-    </summary>
-    <div class="warmup-body">
-      <label class="warmup-item">
-        <input type="checkbox" class="warmup-checkbox" onchange="updateWarmup()" />
-        <div class="warmup-text">
-          <strong>Poignets (45 s)</strong>
-          <span>10 rotations mains croisées + 5 cercles à quatre pattes dans chaque sens</span>
+    <!-- SESSIONS LIST FOR SELECTED WEEK -->
+    <main id="sessions-container" class="space-y-4 mb-8">
+      <!-- Rendered dynamically via JS -->
+    </main>
+
+    <!-- EVOLUTION & RECORDS SECTION -->
+    <section class="bg-[#131C31] border border-slate-800/80 rounded-3xl p-5 sm:p-6 shadow-lg mb-5">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-white leading-tight">Évolution & Records</h2>
+            <p class="text-xs text-slate-400">Ta progression vers les 50 répétitions</p>
+          </div>
         </div>
-      </label>
-      <label class="warmup-item">
-        <input type="checkbox" class="warmup-checkbox" onchange="updateWarmup()" />
-        <div class="warmup-text">
-          <strong>Cercles de bras (45 s)</strong>
-          <span>10 grands cercles avant + 10 arrière, bras tendus</span>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/25">
+          Cible : 50
+        </span>
+      </div>
+
+      <!-- 4 Record Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 text-center">
+          <div class="text-[11px] text-slate-400 font-medium mb-1">Départ</div>
+          <div class="text-xl font-extrabold text-slate-200">23</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Base initiale</div>
         </div>
-      </label>
-      <label class="warmup-item">
-        <input type="checkbox" class="warmup-checkbox" onchange="updateWarmup()" />
-        <div class="warmup-text">
-          <strong>Ouvertures thoraciques (30 s)</strong>
-          <span>10 répétitions en serrant les omoplates vers l'arrière</span>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 text-center">
+          <div class="text-[11px] text-slate-400 font-medium mb-1">Meilleur Max</div>
+          <div id="stat-best-max" class="text-xl font-extrabold text-emerald-400">—</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Fin de séance</div>
         </div>
-      </label>
-      <label class="warmup-item">
-        <input type="checkbox" class="warmup-checkbox" onchange="updateWarmup()" />
-        <div class="warmup-text">
-          <strong>Pompes scapulaires (45 s)</strong>
-          <span>10 répétitions en planche haute, bras tendus (rapprocher/écarter les omoplates)</span>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 text-center">
+          <div class="text-[11px] text-slate-400 font-medium mb-1">Test Sem. 2</div>
+          <div id="stat-test-w2" class="text-xl font-extrabold text-orange-400">—</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Obj. 32–35</div>
         </div>
-      </label>
-      <label class="warmup-item">
-        <input type="checkbox" class="warmup-checkbox" onchange="updateWarmup()" />
-        <div class="warmup-text">
-          <strong>Planche active (20 à 30 s)</strong>
-          <span>Fessiers serrés, nombril rentré, talons poussés vers l'arrière</span>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 text-center">
+          <div class="text-[11px] text-slate-400 font-medium mb-1">Test Final</div>
+          <div id="stat-test-final" class="text-xl font-extrabold text-emerald-300">—</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Obj. 50</div>
         </div>
-      </label>
-      <label class="warmup-item">
-        <input type="checkbox" class="warmup-checkbox" onchange="updateWarmup()" />
-        <div class="warmup-text">
-          <strong>6 à 8 pompes faciles (1 min)</strong>
-          <span>Mains surélevées ou sur les genoux, puis 1 min de repos avant la série 1</span>
+      </div>
+
+      <!-- Visual SVG Bar Chart -->
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4">
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+          <span>Comparatif des jalons (reps)</span>
+          <span class="text-orange-400 font-medium">Ligne objectif : 50</span>
         </div>
-      </label>
-      <div class="warmup-footer">
-        <button class="small" onclick="resetWarmup()">Tout décocher</button>
+        <div id="evolution-chart" class="w-full overflow-hidden">
+          <!-- SVG rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- COLLAPSIBLE TECHNICAL REMINDERS -->
+    <section class="bg-[#131C31] border border-slate-800/80 rounded-3xl overflow-hidden shadow-lg mb-8">
+      <button
+        id="btn-toggle-tips"
+        type="button"
+        class="w-full flex items-center justify-between p-5 text-left hover:bg-slate-800/40 transition-colors"
+        aria-expanded="false"
+      >
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-500/25 flex items-center justify-center text-orange-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-white">Rappels techniques & règles d'or</h2>
+            <p class="text-xs text-slate-400">Position, respiration et gestion des paliers</p>
+          </div>
+        </div>
+        <svg id="tips-chevron" class="w-5 h-5 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <div id="tips-content" class="hidden px-5 pb-5 border-t border-slate-800/80 pt-4 space-y-3 text-sm text-slate-300">
+        <div class="flex gap-3 items-start bg-slate-900/50 p-3 rounded-2xl border border-slate-800/60">
+          <span class="text-emerald-400 font-bold text-base leading-none mt-0.5">01</span>
+          <div>
+            <strong class="text-white block mb-0.5">Coudes à 45° du buste</strong>
+            Ne laisse pas tes coudes partir à 90° sur les côtés pour protéger tes épaules. Poitrine qui frôle le sol à chaque répétition.
+          </div>
+        </div>
+        <div class="flex gap-3 items-start bg-slate-900/50 p-3 rounded-2xl border border-slate-800/60">
+          <span class="text-emerald-400 font-bold text-base leading-none mt-0.5">02</span>
+          <div>
+            <strong class="text-white block mb-0.5">Gainage verrouillé</strong>
+            Contracte abdos et fessiers pour former une planche droite : évite de creuser le bas du dos en fin de série.
+          </div>
+        </div>
+        <div class="flex gap-3 items-start bg-slate-900/50 p-3 rounded-2xl border border-slate-800/60">
+          <span class="text-orange-400 font-bold text-base leading-none mt-0.5">03</span>
+          <div>
+            <strong class="text-white block mb-0.5">Respiration dès la 1re rep</strong>
+            Inspire à la descente, expire en poussant. Si tu manques de souffle vers la fin, fais une micro-pause bras tendus en haut (jamais au sol).
+          </div>
+        </div>
+        <div class="flex gap-3 items-start bg-slate-900/50 p-3 rounded-2xl border border-slate-800/60">
+          <span class="text-orange-400 font-bold text-base leading-none mt-0.5">04</span>
+          <div>
+            <strong class="text-white block mb-0.5">Règle de répétition de semaine</strong>
+            Si une séance bloque ou si ton Test Semaine 2 est sous les 32 pompes, répète simplement la semaine complète avant de passer à la suivante. Garde toujours 48 h de repos entre deux séances.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- STICKY BOTTOM REST TIMER -->
+  <div class="fixed bottom-0 inset-x-0 z-40 px-3 pb-3 pt-1 pointer-events-none">
+    <div class="max-w-2xl mx-auto pointer-events-auto bg-[#111A2E]/95 backdrop-blur-md border border-slate-700/80 rounded-3xl shadow-2xl shadow-black/60 overflow-hidden">
+      <!-- Timer Progress Bar -->
+      <div class="w-full h-1.5 bg-slate-800">
+        <div
+          id="timer-progress-bar"
+          class="h-full bg-gradient-to-r from-emerald-400 to-orange-400 transition-all duration-300"
+          style="width: 100%;"
+        ></div>
+      </div>
+
+      <div class="p-3 sm:px-5 sm:py-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <!-- Timer Display + Auto-start toggle -->
+          <div class="flex items-center gap-3">
+            <div class="flex items-baseline gap-1.5">
+              <span id="timer-display" class="text-2xl sm:text-3xl font-black tabular-nums tracking-tight text-white">01:30</span>
+              <span id="timer-status-badge" class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Prêt</span>
+            </div>
+          </div>
+
+          <!-- Controls: Play/Pause, Reset, Sound -->
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <button
+              id="btn-timer-toggle"
+              type="button"
+              class="px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-lg shadow-emerald-500/20"
+            >
+              <svg id="icon-timer-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <svg id="icon-timer-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+              </svg>
+              <span id="text-timer-toggle">Lancer</span>
+            </button>
+
+            <button
+              id="btn-timer-reset"
+              type="button"
+              title="Réinitialiser le chrono"
+              class="p-2 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 border border-slate-700 transition-all"
+              aria-label="Réinitialiser le chronomètre"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9" />
+              </svg>
+            </button>
+
+            <button
+              id="btn-sound-toggle"
+              type="button"
+              title="Activer/couper le bip sonore"
+              class="p-2 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-emerald-400 border border-slate-700 transition-all"
+              aria-label="Basculer le son"
+            >
+              <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+              <svg id="icon-sound-off" class="w-4 h-4 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Presets & Auto-start row -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] text-slate-400 font-medium mr-0.5 hidden sm:inline">Repos :</span>
+            <button data-preset="90" type="button" class="timer-preset-btn px-2.5 py-1 rounded-xl text-xs font-semibold border transition-all">90s</button>
+            <button data-preset="105" type="button" class="timer-preset-btn px-2.5 py-1 rounded-xl text-xs font-semibold border transition-all">1m45</button>
+            <button data-preset="120" type="button" class="timer-preset-btn px-2.5 py-1 rounded-xl text-xs font-semibold border transition-all">2 min</button>
+            <button data-preset="150" type="button" class="timer-preset-btn px-2.5 py-1 rounded-xl text-xs font-semibold border transition-all">2m30</button>
+          </div>
+
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="auto-timer-checkbox" type="checkbox" class="sr-only peer" checked />
+            <div class="w-8 h-4.5 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:translate-x-3.5"></div>
+            <span class="text-[11px] font-medium text-slate-300">Auto-chrono</span>
+          </label>
+        </div>
       </div>
     </div>
-  </details>
+  </div>
 
-  <section class="timer-card">
-    <div id="timerDisplay" class="timer-display">01:30</div>
-    <div class="timer-btns">
-      <button onclick="startTimer(60)">60s</button>
-      <button class="primary" onclick="startTimer(90)">90s</button>
-      <button onclick="startTimer(120)">120s</button>
-      <button onclick="stopTimer()">Stop</button>
-    </div>
-  </section>
-
-  <main id="programContainer"></main>
-
-  <section class="actions-card">
-    <div class="actions-title">Sauvegarde & Transfert</div>
-    <div class="actions-row">
-      <button class="primary" onclick="exportData()">Exporter (JSON)</button>
-      <button onclick="document.getElementById('importFile').click()">Importer (JSON)</button>
-      <input type="file" id="importFile" accept=".json" onchange="importData(event)" />
-      <button class="danger" onclick="resetData()">Réinitialiser</button>
-    </div>
-    <div id="statusMsg" class="status-msg"></div>
-  </section>
-
-  <script>
-    const STORAGE_KEY = "objectif_50_pompes_v1";
-
-    const PROGRAM = [
-      {
-        week: 1,
-        rest: "Repos : 60 à 90 sec",
-        sessions: [
-          { id: "s1", name: "Séance 1", sets: ["10", "12", "8", "8", "Max (≥12)"] },
-          { id: "s2", name: "Séance 2", sets: ["12", "14", "10", "10", "Max (≥14)"] },
-          { id: "s3", name: "Séance 3", sets: ["14", "16", "12", "12", "Max (≥16)"] }
-        ]
-      },
-      {
-        week: 2,
-        rest: "Repos : 90 sec",
-        sessions: [
-          { id: "s4", name: "Séance 4", sets: ["14", "18", "14", "14", "Max (≥18)"] },
-          { id: "s5", name: "Séance 5", sets: ["16", "20", "15", "15", "Max (≥20)"] },
-          { id: "s6", name: "Séance 6", sets: ["18", "22", "16", "16", "Max (≥22)"] }
-        ]
-      },
-      {
-        week: 3,
-        rest: "Repos : 90 sec",
-        sessions: [
-          { id: "s7", name: "Séance 7", sets: ["20", "24", "18", "18", "Max (≥24)"] },
-          { id: "s8", name: "Séance 8", sets: ["22", "26", "20", "20", "Max (≥26)"] },
-          { id: "s9", name: "Séance 9", sets: ["24", "28", "22", "22", "Max (≥28)"] }
-        ]
-      },
-      {
-        week: 4,
-        rest: "Repos : 90 à 120 sec",
-        sessions: [
-          { id: "s10", name: "Séance 10", sets: ["26", "30", "24", "24", "Max (≥30)"] },
-          { id: "s11", name: "Séance 11", sets: ["28", "32", "25", "25", "Max (≥32)"] },
-          { id: "s12", name: "Séance 12", sets: ["30", "35", "26", "26", "Max (≥35)"] }
-        ]
-      },
-      {
-        week: 5,
-        rest: "Repos : 120 sec (Affûtage & Test)",
-        sessions: [
-          { id: "s13", name: "Séance 13", sets: ["32", "36", "28", "28", "Max (≥38)"] },
-          { id: "s14", name: "Séance 14 (Légère)", sets: ["20", "20", "20", "20"] },
-          { id: "s15", name: "Séance 15 — TEST FINAL", sets: ["1 série unique : 50 POMPES"] }
-        ]
-      }
-    ];
-
-    let state = loadState();
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateProgress();
-    }
-
-    /* Échauffement */
-    function updateWarmup() {
-      const boxes = document.querySelectorAll(".warmup-checkbox");
-      const checked = Array.from(boxes).filter(b => b.checked).length;
-      const badge = document.getElementById("warmupBadge");
-      const card = document.getElementById("warmupCard");
-
-      badge.textContent = `${checked} / ${boxes.length}`;
-      if (checked === boxes.length) {
-        card.classList.add("all-done");
-      } else {
-        card.classList.remove("all-done");
-      }
-    }
-
-    function resetWarmup() {
-      document.querySelectorAll(".warmup-checkbox").forEach(b => b.checked = false);
-      updateWarmup();
-    }
-
-    /* Programme */
-    function renderProgram() {
-      const container = document.getElementById("programContainer");
-      container.innerHTML = "";
-
-      PROGRAM.forEach(w => {
-        const section = document.createElement("section");
-        section.className = "week-section";
-
-        section.innerHTML = `
-          <div class="week-title">
-            <span>Semaine ${w.week}</span>
-            <span class="week-rest">${w.rest}</span>
-          </div>
-        `;
-
-        w.sessions.forEach(s => {
-          const sData = state[s.id] || { done: false, maxReps: "", date: "" };
-          const card = document.createElement("div");
-          card.className = `session-card ${sData.done ? "done" : ""}`;
-          card.id = `card-${s.id}`;
-
-          const setsHtml = s.sets.map(setStr => {
-            const isMax = setStr.toLowerCase().includes("max") || setStr.includes("50");
-            return `<span class="set-pill ${isMax ? "max-set" : ""}">${setStr}</span>`;
-          }).join("");
-
-          card.innerHTML = `
-            <div class="session-top">
-              <input type="checkbox" class="session-checkbox" id="chk-${s.id}" ${sData.done ? "checked" : ""} onchange="toggleSession('${s.id}')" />
-              <div class="session-info">
-                <div class="session-name">
-                  <label for="chk-${s.id}" style="cursor:pointer">${s.name}</label>
-                  <span class="session-date" id="date-${s.id}">${sData.date ? "Fait le " + sData.date : ""}</span>
-                </div>
-                <div class="sets">${setsHtml}</div>
-              </div>
-            </div>
-            <div class="session-footer">
-              <label for="max-${s.id}">Score série Max :</label>
-              <input type="number" min="0" max="200" class="max-input" id="max-${s.id}" value="${sData.maxReps || ""}" placeholder="ex: 20" oninput="updateMaxReps('${s.id}', this.value)" />
-            </div>
-          `;
-
-          section.appendChild(card);
-        });
-
-        container.appendChild(section);
-      });
-
-      updateProgress();
-    }
-
-    function toggleSession(id) {
-      const chk = document.getElementById(`chk-${id}`);
-      const card = document.getElementById(`card-${id}`);
-      const dateEl = document.getElementById(`date-${id}`);
-
-      if (!state[id]) state[id] = { done: false, maxReps: "", date: "" };
-      state[id].done = chk.checked;
-
-      if (chk.checked) {
-        const today = new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
-        state[id].date = today;
-        card.classList.add("done");
-        dateEl.textContent = "Fait le " + today;
-      } else {
-        state[id].date = "";
-        card.classList.remove("done");
-        dateEl.textContent = "";
-      }
-
-      saveState();
-    }
-
-    function updateMaxReps(id, val) {
-      if (!state[id]) state[id] = { done: false, maxReps: "", date: "" };
-      state[id].maxReps = val;
-      saveState();
-    }
-
-    function updateProgress() {
-      const total = PROGRAM.reduce((acc, w) => acc + w.sessions.length, 0);
-      const done = Object.values(state).filter(s => s.done).length;
-      const pct = Math.round((done / total) * 100);
-
-      document.getElementById("progressText").textContent = `${done} / ${total} séances complétées`;
-      document.getElementById("progressPct").textContent = `${pct} %`;
-      document.getElementById("progressFill").style.width = `${pct}%`;
-    }
-
-    /* Chronomètre */
-    let timerInterval = null;
-    let remainingSeconds = 90;
-
-    function formatTime(sec) {
-      const m = String(Math.floor(sec / 60)).padStart(2, "0");
-      const s = String(sec % 60).padStart(2, "0");
-      return `${m}:${s}`;
-    }
-
-    function startTimer(seconds) {
-      stopTimer();
-      remainingSeconds = seconds;
-      const display = document.getElementById("timerDisplay");
-      display.classList.remove("done");
-      display.textContent = formatTime(remainingSeconds);
-
-      timerInterval = setInterval(() => {
-        remainingSeconds--;
-        if (remainingSeconds <= 0) {
-          stopTimer();
-          display.textContent = "GO !";
-          display.classList.add("done");
-          playBeep();
-        } else {
-          display.textContent = formatTime(remainingSeconds);
-        }
-      }, 1000);
-    }
-
-    function stopTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-    }
-
-    function playBeep() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.25);
-      } catch (e) {}
-    }
-
-    /* Export / Import / Reset */
-    function showStatus(msg) {
-      const el = document.getElementById("statusMsg");
-      el.textContent = msg;
-      setTimeout(() => { el.textContent = ""; }, 3500);
-    }
-
-    function exportData() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "objectif-50-pompes-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      showStatus("Sauvegarde téléchargée !");
-    }
-
-    function importData(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          state = parsed;
-          saveState();
-          renderProgram();
-          showStatus("Progression restaurée avec succès !");
-        } catch (err) {
-          showStatus("Erreur : fichier JSON invalide.");
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = "";
-    }
-
-    function resetData() {
-      if (confirm("Veux-tu vraiment effacer toute ta progression ?")) {
-        state = {};
-        saveState();
-        renderProgram();
-        showStatus("Progression réinitialisée.");
-      }
-    }
-
-    renderProgram();
-  </script>
-</body>
-</html>
+  <!-- CUSTOM RESET CONFIRMATION MODAL (No window.confirm) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="bg-[#131C31] border border-slate-700 rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-white mb-2">Réinitialiser le programme ?</h3>
+      <p class="text-sm text-slate-400 mb-6">
+        Toutes tes séances validées, tes séries cochées et tes records enregistrés seront effacés. Cette action est irréversible.
+      </

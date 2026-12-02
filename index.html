@@ -88,6 +88,102 @@
       transition: width 0.3s ease;
     }
 
+    /* Bloc Échauffement pliable */
+    .warmup-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .warmup-card.all-done {
+      border-color: var(--border-done);
+    }
+
+    .warmup-summary {
+      list-style: none;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.96rem;
+      user-select: none;
+    }
+
+    .warmup-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .warmup-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .warmup-card.all-done .warmup-badge {
+      background: var(--card-done);
+      color: var(--success);
+      border-color: var(--border-done);
+    }
+
+    .warmup-body {
+      padding: 0 16px 14px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .warmup-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+    }
+
+    .warmup-item:last-of-type {
+      border-bottom: none;
+    }
+
+    .warmup-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--success);
+      margin-top: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .warmup-text {
+      font-size: 0.88rem;
+      color: var(--text);
+      transition: opacity 0.2s;
+    }
+
+    .warmup-text span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .warmup-checkbox:checked + .warmup-text {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+
+    .warmup-footer {
+      margin-top: 8px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
     /* Chronomètre de repos */
     .timer-card {
       background: var(--card);
@@ -139,6 +235,7 @@
     button:active { opacity: 0.8; }
     button.primary { background: var(--accent); color: #0f172a; }
     button.danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
+    button.small { padding: 5px 10px; font-size: 0.78rem; }
 
     /* Semaines & Séances */
     .week-section {
@@ -303,6 +400,61 @@
     </div>
   </section>
 
+  <!-- Échauffement pliable -->
+  <details class="warmup-card" id="warmupCard">
+    <summary class="warmup-summary">
+      <span>Échauffement rapide (4-5 min)</span>
+      <span class="warmup-badge" id="warmupBadge">0 / 6</span>
+    </summary>
+    <div class="warmup-body">
+      <label class="warmup-item">
+        <input type="checkbox" class="warmup-checkbox" onchange="updateWarmup()" />
+        <div class="warmup-text">
+          <strong>Poignets (45 s)</strong>
+          <span>10 rotations mains croisées + 5 cercles à quatre pattes dans chaque sens</span>
+        </div>
+      </label>
+      <label class="warmup-item">
+        <input type="checkbox" class="warmup-checkbox" onchange="updateWarmup()" />
+        <div class="warmup-text">
+          <strong>Cercles de bras (45 s)</strong>
+          <span>10 grands cercles avant + 10 arrière, bras tendus</span>
+        </div>
+      </label>
+      <label class="warmup-item">
+        <input type="checkbox" class="warmup-checkbox" onchange="updateWarmup()" />
+        <div class="warmup-text">
+          <strong>Ouvertures thoraciques (30 s)</strong>
+          <span>10 répétitions en serrant les omoplates vers l'arrière</span>
+        </div>
+      </label>
+      <label class="warmup-item">
+        <input type="checkbox" class="warmup-checkbox" onchange="updateWarmup()" />
+        <div class="warmup-text">
+          <strong>Pompes scapulaires (45 s)</strong>
+          <span>10 répétitions en planche haute, bras tendus (rapprocher/écarter les omoplates)</span>
+        </div>
+      </label>
+      <label class="warmup-item">
+        <input type="checkbox" class="warmup-checkbox" onchange="updateWarmup()" />
+        <div class="warmup-text">
+          <strong>Planche active (20 à 30 s)</strong>
+          <span>Fessiers serrés, nombril rentré, talons poussés vers l'arrière</span>
+        </div>
+      </label>
+      <label class="warmup-item">
+        <input type="checkbox" class="warmup-checkbox" onchange="updateWarmup()" />
+        <div class="warmup-text">
+          <strong>6 à 8 pompes faciles (1 min)</strong>
+          <span>Mains surélevées ou sur les genoux, puis 1 min de repos avant la série 1</span>
+        </div>
+      </label>
+      <div class="warmup-footer">
+        <button class="small" onclick="resetWarmup()">Tout décocher</button>
+      </div>
+    </div>
+  </details>
+
   <section class="timer-card">
     <div id="timerDisplay" class="timer-display">01:30</div>
     <div class="timer-btns">
@@ -393,6 +545,27 @@
       updateProgress();
     }
 
+    /* Échauffement */
+    function updateWarmup() {
+      const boxes = document.querySelectorAll(".warmup-checkbox");
+      const checked = Array.from(boxes).filter(b => b.checked).length;
+      const badge = document.getElementById("warmupBadge");
+      const card = document.getElementById("warmupCard");
+
+      badge.textContent = `${checked} / ${boxes.length}`;
+      if (checked === boxes.length) {
+        card.classList.add("all-done");
+      } else {
+        card.classList.remove("all-done");
+      }
+    }
+
+    function resetWarmup() {
+      document.querySelectorAll(".warmup-checkbox").forEach(b => b.checked = false);
+      updateWarmup();
+    }
+
+    /* Programme */
     function renderProgram() {
       const container = document.getElementById("programContainer");
       container.innerHTML = "";
